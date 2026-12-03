@@ -48,6 +48,6 @@
     <ItemGroup>
         <PackageReference Include="Soenneker.Kiota.GenericAuthenticationProvider" Version="11.0.65" />
         <PackageReference Include="Soenneker.Reddit.Ads.HttpClients" Version="11.0.68" />
-        <PackageReference Include="Soenneker.Reddit.Ads.OpenApiClient" Version="11.0.49" />
+        <PackageReference Include="Soenneker.Reddit.Ads.OpenApiClient" Version="11.0.50" />
     </ItemGroup>
 </Project>

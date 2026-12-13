@@ -20,19 +20,20 @@ public sealed class RedditAdsOpenApiClientUtil : IRedditAdsOpenApiClientUtil
 
     public RedditAdsOpenApiClientUtil(IRedditAdsOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<RedditAdsOpenApiClient>(async token =>
+        _client = new AsyncSingleton<RedditAdsOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((IRedditAdsOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var apiKey = configuration.GetStringStrict("Reddit:Ads:AccessToken");
-            string authHeaderName = configuration["Reddit:Ads:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = configuration["Reddit:Ads:AuthHeaderValueTemplate"] ?? "Bearer {token}";
+            var apiKey = config.GetStringStrict("Reddit:Ads:AccessToken");
+            string authHeaderName = config["Reddit:Ads:AuthHeaderName"] ?? "Authorization";
+            string authHeaderValueTemplate = config["Reddit:Ads:AuthHeaderValueTemplate"] ?? "Bearer {token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
                 httpClient: httpClient)
             {
-                BaseUrl = (configuration["Reddit:Ads:ClientBaseUrl"] ?? httpClient.BaseAddress?.AbsoluteUri ?? "https://ads-api.reddit.com/api/v3").TrimEnd('/')
+                BaseUrl = (config["Reddit:Ads:ClientBaseUrl"] ?? httpClient.BaseAddress?.AbsoluteUri ?? "https://ads-api.reddit.com/api/v3").TrimEnd('/')
             };
 
             return new RedditAdsOpenApiClient(requestAdapter);

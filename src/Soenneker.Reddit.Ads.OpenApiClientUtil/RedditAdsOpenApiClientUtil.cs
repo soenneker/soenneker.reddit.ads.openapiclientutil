@@ -27,8 +27,8 @@ public sealed class RedditAdsOpenApiClientUtil : IRedditAdsOpenApiClientUtil
 
             var apiKey = config.GetStringStrict("Reddit:Ads:AccessToken");
             string authHeaderName = config["Reddit:Ads:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = config["Reddit:Ads:AuthHeaderValueTemplate"] ?? "Bearer {token}";
-            string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
+            string? template = config["Reddit:Ads:AuthHeaderValueTemplate"];
+            string authHeaderValue = template is null ? "Bearer " + apiKey : template.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
                 httpClient: httpClient)
